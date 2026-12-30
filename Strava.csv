@@ -1,0 +1,9 @@
+Activity ID,Activity Date,Activity Name,Activity Type,Elapsed Time,Distance,Filename,Distance
+101,"Dec 1, 2026, 11:10:10 PM",Harbor loop,Ride,5891,42.48,activities/101.fit,42480
+102,"Dec 3, 2026, 10:00:00 PM",Track intervals,Run,2712,8.00,activities/102.fit,8000
+104,"Dec 12, 2026, 1:04:00 AM",Park tempo,Run,3254,10.10,activities/104.fit,10100
+105,"Dec 14, 2026, 11:15:00 PM",East ridge,Ride,9300,56,activities/105.fit,56000
+106,"Dec 18, 2026, 9:00:00 AM",Canal path,Run,2100,6,activities/106.fit,6000
+107,"Dec 18, 2026, 9:00:35 AM",Canal path · Watch,Run,2098,6,activities/107.fit,6000
+108,"Dec 21, 2026, 12:30:00 AM",South lake,Ride,6930,38.50,activities/108.fit,38500
+109,"Dec 24, 2026, 12:15:00 AM",Village trail,Walk,1740,2.50,activities/109.fit,2500
