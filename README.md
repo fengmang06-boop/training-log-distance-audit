@@ -6,6 +6,33 @@
 
 I maintain the calculator and the optional paid MileDelta desktop tool. Neither a payment nor an account is required for these examples. Your numbers stay on your device. The hosted page counts visits and button actions. The downloaded HTML runs offline.
 
+## Both logs say 20 km. What changed?
+
+Each of these fictional logs lists four runs. The totals agree even though two distances differ and the last two starts need review. Follow the dates by eye or download [FourRuns.csv](FourRuns.csv) and [OtherFour.csv](OtherFour.csv) to check the numbers locally.
+
+| Start in the same time zone | FourRuns | OtherFour | What to check |
+|---|---:|---:|---|
+| Dec 1, 07:00 | 3 km | 4 km | A is shorter by 1 km |
+| Dec 3, 07:00 | 7 km | 6 km | A is longer by 1 km |
+| Dec 5, 07:00 | 5 km | 5 km | Two nearby starts in B make pairing ambiguous |
+| Dec 5, 07:00:20 | — | 5 km | Check the recording source before deciding whether this is a copy |
+| Dec 7, 07:00 | 5 km | — | Check date coverage and sync status |
+| Total | 20 km | 20 km | The distance gap is zero |
+
+```sh
+python audit.py FourRuns.csv OtherFour.csv --breakdown
+```
+
+The free script converts each distance to meters, then cancels equal lengths one occurrence at a time. It leaves **7,000 and 3,000 m in A** and **6,000 and 4,000 m in B**. The four 5 km entries cancel in the distance check. Look at their dates to see why a zero balance can hide a problem.
+
+Use `--breakdown` for a local check of exact values. It lists up to eight of the longest remaining lengths on each side with their counts. It keeps a count per distinct distance in memory. With no flag the script streams totals only. Rounding, split activities and pauses can all affect the result. Even identical counts for every distance cannot verify dates or identify duplicate workouts. Keep the original exports.
+
+For a separate row-by-row check, we opened the same files in the [optional $4.99 offline tool](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta?utm_source=github). With both clocks aligned and a two-minute window, it pairs the first two runs, leaves three Dec 5 rows unresolved and shows Dec 7 in A only. The two possible copies in B are already included in the unresolved group. No activity is removed. You can do the same check manually using the table above.
+
+![Desktop result for the fictional files. Both logs have 20 km, with two pairs and two possible copies.](FourRuns-result.png)
+
+The pair differences of +1 km and −1 km cancel. The unresolved group has one 5 km entry in A and two in B, for a net −5 km. The Dec 7 run adds +5 km to A, bringing the difference back to zero.
+
 ## Year boundary
 
 [Check a UTC start](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta/calculator?utm_source=github#cutoff) or use the offline HTML above. Start with the fictional exports [Mixed.csv](Mixed.csv) and [Meters.csv](Meters.csv). Both contain the same three runs.

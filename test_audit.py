@@ -7,7 +7,8 @@ import sys
 import tempfile
 import unittest
 
-from audit import audit, read
+from audit import audit, read, differences, describe, _scan
+from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
 
@@ -33,6 +34,50 @@ class AuditTests(unittest.TestCase):
         original = path.read_bytes()
         self.assertEqual(read(path), (2, Decimal('1.700784')))
         self.assertEqual(path.read_bytes(), original)
+
+    def test_equal_totals_hide_different_lengths(self):
+        a = _scan(self.put('Distance,Unit\n3,km\n7000,m\n5,km\n5000,m'), None, True)
+        b = _scan(self.put('Distance (m)\n4000\n6000\n5000\n5000'), None, True)
+        self.assertEqual((a[1], b[1]), (20, 20))
+        self.assertEqual(differences(a[3], b[3]), ({3000: 1, 7000: 1}, {4000: 1, 6000: 1}))
+
+    def test_repeated_lengths_zero_and_cross_unit_cancellation(self):
+        a = _scan(self.put('Distance,Unit\n0,m\n1,mi\n1760,yd'), None, True)[3]
+        b = _scan(self.put('Distance (m)\n1609.344'), None, True)[3]
+        self.assertEqual(differences(a, b), ({0: 1, Decimal('1609.344'): 1}, {}))
+        self.assertIn('  1 x 0 m', list(describe(a, b)))
+        self.assertIn('Different activities', ' '.join(describe(a, a)))
+        self.assertEqual(a[Decimal('1609.344')], 2)
+
+    def test_preserves_small_differences_after_large_totals(self):
+        path = self.put('Distance,Unit\n999999999999.999999999,mi\n0.000000001,yd')
+        self.assertEqual(read(path)[1], Decimal('1609343999999.9999999983915704'))
+        self.assertIsNone(_scan(path, None, False)[3])
+
+    def test_breakdown_bounds_and_privacy(self):
+        path = self.put('Distance,Title\n' + ''.join(f'{n},Private run\n' for n in range(10, 20)))
+        args = [sys.executable, str(Path(__file__).resolve().with_name('audit.py')),
+                str(path), str(ROOT/'Meters.csv'), '--breakdown']
+        result = subprocess.run(args, capture_output=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn(b'2 more distinct distances', result.stdout)
+        self.assertNotIn(b'Private', result.stdout + result.stderr)
+        self.put('Distance,Title\n1,Private\ninvalid,Secret')
+        result = subprocess.run(args, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b'')
+        self.assertNotIn(b'Secret', result.stderr)
+
+    def test_differences_against_independent_row_cancellation(self):
+        rng = random.Random(31)
+        for _ in range(1200):
+            a, b = ([rng.randrange(15) for _ in range(rng.randrange(30))] for side in 'AB')
+            left, right = Counter(a), Counter(b)
+            for item in a.copy():
+                if item in b:
+                    a.remove(item)
+                    b.remove(item)
+            self.assertEqual(differences(left, right), (Counter(a), Counter(b)))
 
     def test_units_and_flags(self):
         self.assertEqual(read(self.put('Distance\n1\n'), 'mi')[1], Decimal('1.609344'))
@@ -65,7 +110,7 @@ class AuditTests(unittest.TestCase):
 
     def test_error_hides_titles_and_partial_totals(self):
         path = self.put('Distance,Unit,Title\n1,m,Home\n2,?,Private ride')
-        result = subprocess.run([sys.executable, str(ROOT/'audit.py'), str(ROOT/'Mixed.csv'),
+        result = subprocess.run([sys.executable, str(Path(__file__).resolve().with_name('audit.py')), str(ROOT/'Mixed.csv'),
                                  str(path)], capture_output=True)
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, b'')
