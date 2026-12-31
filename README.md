@@ -6,6 +6,20 @@
 
 I maintain the calculator and the optional paid MileDelta desktop tool. Neither a payment nor an account is required for these examples. Your numbers stay on your device. The hosted page counts visits and button actions. The downloaded HTML runs offline.
 
+## Why did a one-mile run show up as one kilometer?
+
+An extra space in `Distance  Unit` used to make the script ignore the unit column. A second heading such as `Distance [km]` could also be overlooked. If you used either layout with the old script or the MileDelta 1.1 desktop file, recheck your totals using the updated script or desktop build 1.1.1. The ZIP filename stays the same. Check the version inside the extracted HTML.
+
+Download [OneMile.csv](OneMile.csv) and [OneMileMeters.csv](OneMileMeters.csv). Both files describe the same fictional run. The first uses a two-space unit heading. The second uses brackets.
+
+```sh
+python audit.py OneMile.csv OneMileMeters.csv --breakdown
+```
+
+One mile equals 1,609.344 meters. Both totals display as **1.609 km**, with no excess distances. If your CSV has `Distance,Distance [km]` and the row reads `1000,1`, the two numbers might use different units. The script now stops before showing either total. Verify the original export and keep just the intended column in a copy. For example, use `Distance [m]` for the 1000-meter value. Only the original two-column Strava format described below has special handling.
+
+Headings such as `Distance_m`, `Distance [m]` and `Distance (meters)` all specify meters. Unknown headings beginning with Distance, 距离, 距離 or 里程 stop the import. Rename unrelated fields in a copy. Unit conflicts also stop the script. The desktop tool lists conflicting rows as excluded. Check these rows before comparing totals.
+
 ## Both logs say 20 km. What changed?
 
 Each of these fictional logs lists four runs. The totals agree even though two distances differ and the last two starts need review. Follow the dates by eye or download [FourRuns.csv](FourRuns.csv) and [OtherFour.csv](OtherFour.csv) to check the numbers locally.

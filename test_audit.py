@@ -26,6 +26,31 @@ class AuditTests(unittest.TestCase):
     def test_worked_examples(self):
         self.assertEqual(read(ROOT/'Garmin.csv'), (8, Decimal('192.60')))
         self.assertEqual(read(ROOT/'Strava.csv'), (8, Decimal('169.58')))
+
+    def test_unit_headings_and_conflicts(self):
+        for token,expected in [('m', '0.001'), ('MILES', '1.609344'),
+                               ('yd', '0.0009144'), ('公里', '1')]:
+            for label in ['Distance [{}]', 'distance_{}', '距離 ( {} )', '里程  {}']:
+                self.assertEqual(read(self.put(label.format(token)+'\n1'))[1],Decimal(expected))
+        self.assertEqual(read(self.put('Distance,Distance  Unit\n1,mi'))[1],Decimal('1.609344'))
+        for heading in ['Distance [km]', 'Distance_m', 'Distance (miles)', 'Distance [m)',
+                        'Distance (unknown)', 'Distance [ ]', '距离(千米)', 'Distance Adjusted']:
+            with self.subTest(heading=heading), self.assertRaises(ValueError):
+                audit(self.put('Distance,'+heading+'\n1000,1'))
+        with self.assertRaises(ValueError):
+            audit(self.put('Distance [miles],Unit\n1,km'))
+        with self.assertRaises(ValueError):
+            audit(self.put('Distance [m]\n1000'),'mi')
+
+    def test_ambiguous_heading_stops_both_reports(self):
+        for position in [0,1]:
+            files=[str(ROOT/'Garmin.csv')]*2
+            files[position]=str(self.put('Distance,Distance [km],Title\n1000,1,Private run'))
+            r=subprocess.run([sys.executable,str(Path(__file__).with_name('audit.py')),*files,
+                              '--breakdown'],capture_output=True)
+            self.assertEqual((r.returncode,r.stdout),(2,b''))
+            self.assertIn(b'Keep one Distance',r.stderr)
+            self.assertNotIn(b'Private run',r.stderr)
         for name in ('Mixed.csv', 'Meters.csv'):
             self.assertEqual(read(ROOT/name), (3, Decimal('4.109344')))
 

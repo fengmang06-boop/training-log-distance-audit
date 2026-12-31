@@ -19,7 +19,28 @@ ALIASES = {
 }
 UNIT_HEADERS = {'unit', 'units', 'distance unit', 'distance units', 'distanceunit',
                 'distanceunits', '单位', '單位', '距离单位', '距離單位', '里程单位', '里程單位'}
-DISTANCE = re.compile(r'(?:distance|距离|距離|里程)(?:\s*\((km|mi|m|yd|公里|米|英里)\))?')
+DISTANCE = re.compile(r'(?:distance|距离|距離|里程)(.*)')
+
+
+def distance_fields(header):
+    """Never fall back to a bare column when a second distance label is unclear."""
+    fields = []
+    for i, name in enumerate(header):
+        if name in UNIT_HEADERS:
+            continue
+        match = DISTANCE.fullmatch(name)
+        if not match:
+            continue
+        label = match.group(1).strip()
+        if not label:
+            fields.append((i, None))
+            continue
+        if (label[0], label[-1]) in {('(', ')'), ('[', ']')}:
+            label = label[1:-1].strip()
+        if label not in ALIASES:
+            raise ValueError(f'Unclear distance heading in column {i+1}. Keep one Distance (km, mi, m or yd) or rename unrelated fields')
+        fields.append((i, ALIASES[label]))
+    return fields
 
 
 def _scan(filename, unit, collect):
@@ -27,9 +48,8 @@ def _scan(filename, unit, collect):
         # Retain tiny yard fractions even after adding very large mile totals.
         ctx.prec = 48
         rows = csv.reader(stream, strict=True)
-        header = [h.strip().lower().replace('_', ' ') for h in next(rows, [])]
-        fields = [(i, DISTANCE.fullmatch(h)) for i, h in enumerate(header)]
-        fields = [(i, m.group(1)) for i, m in fields if m]
+        header = [' '.join(h.lower().replace('_', ' ').split()) for h in next(rows, [])]
+        fields = distance_fields(header)
         units = [i for i, h in enumerate(header) if h in UNIT_HEADERS]
         dual = (len(fields) == 2 and 'activity date' in header and 'activity id' in header
                 and all(header[i] == 'distance' for i, _ in fields))
@@ -38,7 +58,7 @@ def _scan(filename, unit, collect):
         if len(units) > 1 or (dual and units):
             raise ValueError('Keep one Distance column with one matching Unit column')
         index, label = fields[-1]
-        fixed = 'm' if dual else ALIASES.get(label)
+        fixed = 'm' if dual else label
         if unit and (units or (fixed and fixed != unit)):
             raise ValueError('Remove the unit flag for labeled data')
         default = fixed or unit or 'km'
