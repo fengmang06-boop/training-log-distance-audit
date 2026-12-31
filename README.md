@@ -2,9 +2,26 @@
 
 ## Try it without Python
 
-[Open the free calculator](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta/calculator?utm_source=github) or download [MileDelta-Free.html](MileDelta-Free.html) using **Download raw file** and open it locally in a modern browser. Enter two totals in miles, kilometers, meters or yards. Compare 26.2 mi with 42.195 km to spot a 30.187 m rounding gap. The calculator compares totals only. Use the Python script below for CSVs.
+[Open the free calculator](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta/calculator?utm_source=github) or download [MileDelta-Free.html](MileDelta-Free.html) using **Download raw file** and open it locally in a modern browser. Enter two totals in miles, kilometers, meters or yards. Compare 26.2 mi with 42.195 km to spot a 30.187 m rounding gap. You can also check which day, month or year gets a UTC activity. Use the Python script below for CSVs.
 
 I maintain the calculator and the optional paid MileDelta desktop tool. Neither a payment nor an account is required for these examples. Your numbers stay on your device. The hosted page counts visits and button actions. The downloaded HTML runs offline.
+
+## Year boundary
+
+[Check a UTC start](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta/calculator?utm_source=github#cutoff) or use the offline HTML above. Start with the fictional exports [Mixed.csv](Mixed.csv) and [Meters.csv](Meters.csv). Both contain the same three runs.
+
+| Start in UTC | Start in Shanghai | Distance | Counts in 2027 by UTC | Counts in 2027 locally |
+|---|---|---|---|---|
+| Dec 31, 2026 23:45 | Jan 1, 2027 07:45 | 1 mi | No | Yes |
+| Jan 1, 2027 01:00 | Jan 1, 2027 09:00 | 500 m | Yes | Yes |
+| Jan 1, 2027 01:04 | Jan 1, 2027 09:04 | 2 km | Yes | Yes |
+
+1. Compare 2.5 km with 4.109344 km. The difference is exactly 1.609344 km, or one mile.
+2. Enter `2026-12-31T23:45Z`, choose Asia/Shanghai and keep the one-mile distance. The local start moves into 2027. That accounts for the gap in these files. A matching distance alone cannot identify a missing activity in your own logs.
+3. Convert the UTC column before filtering. Count the first row in the same year on both sides. Each log now has three runs and 4.109344 km. Never convert the local timestamps in Meters.csv a second time.
+
+Use the activity start time for this check. Where a service splits a workout or assigns it to its end date, review that rule first. The calculator handles one UTC timestamp at a time with your browser's time zone data. It cannot infer the original zone of an unlabeled time. The Python script sums rows without converting dates. The optional desktop tool compares individual activities in two exports.
+
 
 ## Run the script
 

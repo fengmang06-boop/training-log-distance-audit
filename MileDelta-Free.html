@@ -18,12 +18,27 @@
 .buy a.free,.buy a.free:visited{color:var(--ink);background:var(--pale);border:1px solid var(--ink)}
 .buy{justify-content:flex-start}.samplelink{display:inline-block;margin-top:12px;font-size:16px;font-weight:600}
 @media(max-width:520px){.quickwrap{margin-top:28px}.green .fields{grid-template-columns:1fr}.green .blankspace{display:none}.orange .fields{grid-template-columns:minmax(0,1fr) 88px}.quickbox form button{width:100%}.answer{padding:16px 16px 6px}.quickwrap .order{padding:18px}}
-</style></head><body class="orange"><main><article class="quickwrap"><section class="quickbox" id="calculator"><div class="eyebrow">Free calculator · Local only</div>
-<h1>Compare your two mileage totals</h1><p>Convert miles, kilometers, meters or yards before looking for a missing ride. Use the same date range and sports on both sides.</p>
+#clockCheck .fields label{min-width:0}#clockCheck select{max-width:100%;padding-right:30px}#cutoff{scroll-margin-top:12px}@media(max-width:620px){#clockCheck .fields label:nth-child(-n+2){grid-column:1/-1}}</style></head><body class="orange"><main><article class="quickwrap"><section class="quickbox" id="calculator"><div class="eyebrow">Free calculator · Local only</div>
+<h1>Compare your two mileage totals</h1><p>Convert miles, kilometers, meters or yards before looking for a missing ride. Use the same date range and sports on both sides. <a href="#cutoff">Check a UTC start near midnight</a>.</p>
 <noscript>Enable JavaScript to use the calculator.</noscript><form onsubmit="return false" id="quick" data-run autocomplete="off" novalidate>
 <div class="fields"><label>Log A distance<input name="left" inputmode="decimal" value="26.2" autocomplete="off" maxlength="20"></label><label>A unit<select name="ua"><option>km</option><option selected>mi</option><option>m</option><option>yd</option></select></label><label>Log B distance<input name="right" inputmode="decimal" value="42.195" autocomplete="off" maxlength="20"></label><label>B unit<select name="ub"><option selected>km</option><option>mi</option><option>m</option><option>yd</option></select></label></div><button type="submit" disabled>Compare distances</button></form>
 <div class="answer" role="status"><strong id="calculated">Try the example or enter your own figures</strong><p id="meaning">Numbers stay in this browser. Use a decimal point without thousands separators.</p></div>
-<h2>Check the example</h2><p>26.2 miles equals 42.1648128 km. A log showing 42.195 km is about 30.187 meters longer. A rounded display alone can explain a small gap.</p><h2>Check midnight before deleting a ride</h2><p>An activity starting at 23:45 UTC on December 31 falls on January 1 in UTC+8. Align time zones before setting the date filter. In a Strava archive, unzip activities.csv first. Where the export has two Distance columns, use the second one in meters. Sum distances before rounding.</p></section><p>For activity-by-activity CSV reviews, see the optional <a href="https://offline-tools.comet-mink-8698.chatgpt.site/miledelta?utm_source=github">MileDelta desktop tool ($4.99 USD)</a>. This free file works offline.</p></article></main><script>// Pure calculations. Values typed in the form never leave the browser.
+<h2>Check the example</h2><p>26.2 miles equals 42.1648128 km. A log showing 42.195 km is about 30.187 meters longer. A rounded display alone can explain a small gap.</p><h2 id="cutoff">Which year gets the miles?</h2>
+<p>Check one activity by start time. Paste a UTC timestamp ending in Z. Choose the time zone used by the local log. Leave local times and date-only entries unchanged.</p>
+<form id="clockCheck" autocomplete="off" novalidate onsubmit="return false">
+<div class="fields">
+<label>Start in UTC<input name="utc" value="2026-12-31T23:45Z" spellcheck="false" autocapitalize="off" maxlength="40"></label>
+<label>Local time zone<select name="zone"><option>Asia/Shanghai</option></select></label>
+<label>Activity distance<input name="amount" value="1" inputmode="decimal" maxlength="20"></label>
+<label>Unit<select name="units"><option>mi</option><option>km</option><option>m</option><option>yd</option></select></label>
+</div><button type="submit" disabled>Check local date</button>
+</form>
+<div class="answer" role="status"><strong id="clockTime">Try the one-mile example</strong><p id="clockNote">This check leaves your two totals above unchanged.</p></div>
+<h2>Check the example with two logs</h2>
+<p>In the sample, a one-mile run starts just before New Year in UTC. In Shanghai it starts on January 1 at 07:45. Two more runs add 500 m and 2 km. Filtering the UTC rows to 2027 first gives 2.5 km. Converting all three starts to Shanghai time first gives 4.109344 km. Both logs can be complete.</p>
+<p>Convert times before filtering. Check duplicates and missing rows separately. The free calculator checks one start at a time. For the three-row example, use the <a href="https://github.com/fengmang06-boop/training-log-distance-audit#year-boundary">two fictional CSV files and walkthrough</a>.</p>
+<p>For a Strava archive, unzip activities.csv first. When the original export has two Distance columns, use the second one in meters. Sum before rounding.</p>
+</section><p>For activity-by-activity CSV reviews, see the optional <a href="https://offline-tools.comet-mink-8698.chatgpt.site/miledelta?utm_source=github">MileDelta desktop tool ($4.99 USD)</a>. This free file works offline.</p></article></main><script>// Pure calculations. Values typed in the form never leave the browser.
 const QuickCalc=(()=>{
  function scaled(input,digits,ceiling){
   const s=String(input).trim()
@@ -99,4 +114,66 @@ if(typeof document!=='undefined'){
   form.addEventListener('input',()=>{result.textContent='Ready to calculate';note.textContent='Run again to update the result.'})
  }
 }
+
+;
+// A UTC instant is unambiguous even during a local clock change.
+function localStart(raw, zone) {
+ const s=raw.trim()
+ const match=/^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)(?::(\d\d)(?:\.(\d{1,9}))?)?Z$/i.exec(s)
+ if(!match||Number(s.slice(0,4))<1970||Number(s.slice(0,4))>2099)throw Error('utc')
+ const iso=match[1]+'T'+match[2]+':'+(match[3]||'00')
+ const time=new Date(iso+'Z')
+ if(!Number.isFinite(time.valueOf())||time.toISOString().slice(0,19)!==iso)throw Error('utc')
+ if(!zone)throw Error('zone')
+ let parts
+ try {
+  const fmt=new Intl.DateTimeFormat('en-GB-u-ca-gregory-nu-latn',{
+   timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
+   hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+  parts=Object.fromEntries(fmt.formatToParts(time).map(p=>[p.type,p.value]))
+ } catch {throw Error('zone')}
+ const date=parts.year+'-'+parts.month+'-'+parts.day
+ const clock=parts.hour+':'+parts.minute+':'+parts.second
+ const difference=(Date.parse(date+'T'+clock+'Z')-time.valueOf())/1000
+ if(!Number.isFinite(difference)||Math.abs(difference)>86400)throw Error('zone')
+ const offset=new Date(Math.abs(difference)*1000).toISOString().slice(11,difference%60?19:16)
+ const utc=match[1],kind=utc===date?'same':utc.slice(0,4)!==date.slice(0,4)?'year':utc.slice(0,7)!==date.slice(0,7)?'month':'day'
+ return {date,utc,clock,kind,offset:'UTC'+(difference>=0?'+':'-')+offset}
+}
+if(typeof module!=='undefined')module.exports={localStart}
+if(typeof document!=='undefined'){
+ const form=document.querySelector('#clockCheck')
+ if(form){
+  const get=name=>form.elements.namedItem(name)
+  const title=document.querySelector('#clockTime'),note=document.querySelector('#clockNote')
+  const zones=new Set(['UTC','Asia/Shanghai','America/New_York','America/Los_Angeles','Europe/London','Asia/Kolkata','America/Chicago','Asia/Tokyo','Australia/Sydney','Europe/Berlin','Asia/Kathmandu','Pacific/Auckland'])
+  try{
+   for(const zone of Intl.supportedValuesOf('timeZone'))zones.add(zone)
+  }catch{}
+  get('zone').replaceChildren(...[...zones].sort().map(z=>new Option(z.replaceAll('_',' '),z,false,z==='Asia/Shanghai')))
+  const clear=()=>{title.textContent='Ready to check';note.textContent='Run again to update the local date.'}
+  form.addEventListener('input',clear)
+  form.addEventListener('change',clear)
+  form.addEventListener('submit',event=>{
+   event.preventDefault()
+   try{
+    const t=localStart(get('utc').value,get('zone').value)
+    const gap=QuickCalc.gap(get('amount').value,get('units').value,'0','km')
+    if(!gap.longer)throw Error('distance')
+    const km=gap.amount+' km'
+    title.textContent=t.date+' '+t.clock+' ('+t.offset+')'
+    const change={same:'Same calendar date.',day:'Different day, same month.',month:'Different month, same year.',year:'Different calendar year.'}
+    note.textContent=change[t.kind]+' '+get('zone').value.replaceAll('_',' ')+'. '+(t.kind==='same'?'Both logs assign '+km+' to '+t.date+'.':
+     'A UTC log counts '+km+' on '+t.utc+'. A local log counts it on '+t.date+'. Align the time zones before comparing totals.')
+   }catch(e){
+    title.textContent='Check the activity'
+    note.textContent=e.message==='utc'?'Use a valid UTC start in 1970–2099, for example 2026-12-31T23:45Z. A local time needs conversion to UTC first.':
+     e.message==='zone'?'This browser cannot use the selected zone. Choose another zone or update your browser.':
+     'Enter a distance above 0 and up to 100,000,000 with at most six decimal places. Use a decimal point.'
+   }
+  })
+  form.querySelector('button').disabled=false
+ }
+}
+
 </script></body></html>
