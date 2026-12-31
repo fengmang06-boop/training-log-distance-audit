@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Convert miles, kilometers, meters or yards before looking for a missing ride. Use the same date range and sports on both sides."><title>Free Garmin and Strava distance calculator</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#142d2d;font:17px/1.52 system-ui,-apple-system,Arial,sans-serif;--accent:#bc5025;--pale:#ffe3c8;--ink:#163338;font-variant-numeric:tabular-nums}body.green{--accent:#026555;--pale:#b7f2cf;--ink:#103937}main{width:min(1140px,91%);margin:auto}header,nav,.buy,.row,footer,.split{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}header{min-height:88px;border-bottom:1px solid #cdd8d2}a{color:inherit;text-underline-offset:4px}header a,.buy a{text-decoration:none}header a:first-child{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-1.1px}svg{vertical-align:middle}button,a.button{font:inherit;font-size:16px;font-weight:650;display:inline-block;border:0;border-radius:9px;padding:13px 21px;background:var(--accent);color:white;text-decoration:none;cursor:pointer}button:hover,a.button:hover{filter:brightness(.9)}header a.button{font-size:15px;padding:10px 16px}nav{font-size:15px;font-weight:600;gap:28px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:65px 0}.preview{box-shadow:0 14px 40px #112c2920;background:var(--ink);color:white;border-radius:23px;padding:32px;overflow:hidden;min-width:0}.preview b,.preview strong{color:var(--pale)}.eyebrow,small{font-size:14px;font-weight:600;letter-spacing:.02em}.eyebrow{color:var(--accent);display:flex;align-items:center;gap:9px}.eyebrow:before{content:"";width:24px;height:3px;background:currentColor}h1{font-size:clamp(46px,5.25vw,75px);font-weight:740;line-height:1.02;letter-spacing:-.061em;margin:20px 0}h2{font-size:clamp(29px,3.2vw,43px);letter-spacing:-.045em;line-height:1.12;margin:14px 0}h3{font-size:21px;margin:0;letter-spacing:-.03em}p{margin:14px 0;color:#485c58;max-width:64ch}.hero p{max-width:46ch;font-size:19px}.buy{justify-content:flex-start;gap:22px;margin:28px 0 14px}.hero small,footer{color:#506560}.preview .row{gap:6px;font-size:15px}.preview small{color:#c2dcd7}.preview strong{display:block;font-size:44px;letter-spacing:-.05em}.ruler{height:1px;background:#ffffff33;margin:18px 0}.preview .chart{display:block;width:100%;margin:20px auto}.preview .row+.row{margin-top:10px}.preview button{background:var(--pale);color:var(--ink);padding:8px 12px;font-size:14px}.preview input{width:78px;font:inherit;border:1px solid #799f98;border-radius:8px;background:white;padding:8px 7px;color:#193531}.preview output{display:block;margin-top:18px;line-height:1.4;font-size:15px;color:#d4e9e0}.preview em{font-style:normal;color:var(--pale)}.details{padding:40px 0;border-top:1px solid #cdd8d2}.features{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:4%}.features h3{border-left:3px solid var(--accent);padding-left:12px}.features p{font-size:16px}.order{background:white;border-radius:20px;padding:36px;margin:10px 0 42px}.order p{font-size:16px}.order div:last-child{max-width:100%}.faq{max-width:840px;margin:36px auto}details{border-bottom:1px solid #cdd8d2;padding:18px 0}summary{cursor:pointer;font-weight:650}footer{font-size:14px;padding:28px 0;border-top:1px solid #cdd8d2}footer a{margin-right:12px}.small{max-width:720px;margin:10vh auto;padding:24px}.small h1{font-size:44px}.small p{margin:22px 0}.small a.button[hidden],button[hidden]{display:none}.small article{margin-bottom:24px}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #518bff;outline-offset:4px}
+@media(max-width:880px){.grid,.features{display:flex;flex-direction:column;align-items:stretch;gap:24px}.grid{padding:38px 0}.hero h1{max-width:13ch}.hero p{font-size:17px}.preview{padding:24px}.order{padding:23px}.preview strong{font-size:36px}.features{gap:12px}header{min-height:72px}nav>a:not(.button){display:none}header a:first-child{font-size:21px}.buy{gap:14px}.preview .row{font-size:14px}.preview input{width:60px}}
+@media(max-width:420px){header a.button{padding:9px 10px;font-size:14px}.preview{padding:17px}.preview small{font-size:13px}.small{padding:6px}.buy a.button{padding:12px 14px}.hero h1{font-size:42px}.preview strong{font-size:33px}.small h1{font-size:32px}}
+.quickwrap{width:min(760px,100%);margin:42px auto 20px}
+.quickbox h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.042em;line-height:1.06;margin:16px 0}
+.quickbox h2,.quickwrap .order h2{font-size:1.38rem;letter-spacing:-.02em;line-height:1.25;margin:32px 0 8px}
+.quickbox p,.quickwrap .order p{font-size:1.06rem;line-height:1.55;margin:10px 0 20px}
+.quickbox form{background:var(--ink);color:white;padding:clamp(16px,4vw,30px);border-radius:18px 18px 0 0}
+.fields{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px}
+.fields label{display:flex;flex-direction:column;justify-content:space-between;font-size:1rem;line-height:1.4;font-weight:600}
+.fields input,.fields select{width:100%;font:inherit;min-height:46px;padding:10px;margin-top:6px;background:white;color:var(--ink);border:none;border-radius:7px}
+.fields select{appearance:none;background:white linear-gradient(45deg,transparent 50%,var(--ink) 50%) right 17px top 50%/6px 6px no-repeat}
+.quickbox form button{color:var(--ink);background:var(--pale);min-height:48px}
+.answer{padding:20px 24px 8px;background:var(--pale);border-radius:0 0 18px 18px;overflow-wrap:anywhere}
+.answer strong{font-size:1.38rem;line-height:1.3}
+.quickwrap .order{margin:32px 0 0;padding:24px}.quickwrap .order h2{margin-top:0}
+.buy a.free,.buy a.free:visited{color:var(--ink);background:var(--pale);border:1px solid var(--ink)}
+.buy{justify-content:flex-start}.samplelink{display:inline-block;margin-top:12px;font-size:16px;font-weight:600}
+@media(max-width:520px){.quickwrap{margin-top:28px}.green .fields{grid-template-columns:1fr}.green .blankspace{display:none}.orange .fields{grid-template-columns:minmax(0,1fr) 88px}.quickbox form button{width:100%}.answer{padding:16px 16px 6px}.quickwrap .order{padding:18px}}
+</style></head><body class="orange"><main><article class="quickwrap"><section class="quickbox" id="calculator"><div class="eyebrow">Free calculator · Local only</div>
+<h1>Compare your two mileage totals</h1><p>Convert miles, kilometers, meters or yards before looking for a missing ride. Use the same date range and sports on both sides.</p>
+<noscript>Enable JavaScript to use the calculator.</noscript><form onsubmit="return false" id="quick" data-run autocomplete="off" novalidate>
+<div class="fields"><label>Log A distance<input name="left" inputmode="decimal" value="26.2" autocomplete="off" maxlength="20"></label><label>A unit<select name="ua"><option>km</option><option selected>mi</option><option>m</option><option>yd</option></select></label><label>Log B distance<input name="right" inputmode="decimal" value="42.195" autocomplete="off" maxlength="20"></label><label>B unit<select name="ub"><option selected>km</option><option>mi</option><option>m</option><option>yd</option></select></label></div><button type="submit" disabled>Compare distances</button></form>
+<div class="answer" role="status"><strong id="calculated">Try the example or enter your own figures</strong><p id="meaning">Numbers stay in this browser. Use a decimal point without thousands separators.</p></div>
+<h2>Check the example</h2><p>26.2 miles equals 42.1648128 km. A log showing 42.195 km is about 30.187 meters longer. A rounded display alone can explain a small gap.</p><h2>Check midnight before deleting a ride</h2><p>An activity starting at 23:45 UTC on December 31 falls on January 1 in UTC+8. Align time zones before setting the date filter. In a Strava archive, unzip activities.csv first. Where the export has two Distance columns, use the second one in meters. Sum distances before rounding.</p></section><p>For activity-by-activity CSV reviews, see the optional <a href="https://offline-tools.comet-mink-8698.chatgpt.site/miledelta?utm_source=github">MileDelta desktop tool ($4.99 USD)</a>. This free file works offline.</p></article></main><script>// Pure calculations. Values typed in the form never leave the browser.
+const QuickCalc=(()=>{
+ function scaled(input,digits,ceiling){
+  const s=String(input).trim()
+  if(!new RegExp('^[0-9]{1,9}'+(digits?'(?:\\.[0-9]{1,'+digits+'})?':'')+'$').test(s))throw Error('number')
+  const [whole,frac='']=s.split('.')
+  const n=Number(whole+frac.padEnd(digits,'0'))
+  if(!Number.isSafeInteger(n)||n>ceiling)throw Error('number')
+  return n
+ }
+ function distance(value,unit){
+  const f={km:10000000n,mi:16093440n,m:10000n,yd:9144n}
+  if(!Object.hasOwn(f,unit))throw Error('number')
+  const n=BigInt(scaled(value,6,100000000000000))
+  return n*f[unit]
+ }
+ function km(t){
+  const v=t<0n?-t:t
+  if(v&&v<10000000n)return (t<0n?'−':'')+'<0.000001'
+  const micro=(v+5000000n)/10000000n
+  return (t<0n?'−':'')+(micro/1000000n).toString()+'.'+String(micro%1000000n).padStart(6,'0')
+ }
+ function gap(a,u,b,v){
+  const left=distance(a,u),right=distance(b,v)
+  return {a:km(left),b:km(right),amount:km(left>=right?left-right:right-left),longer:left===right?'':left>right?'A':'B'}
+ }
+ function mix(q,a,x,b,y){
+  const order=scaled(q,0,10000),size=[a,b].map(n=>scaled(n,0,1000)),c=[x,y].map(n=>scaled(n,2,100000000))
+  if(!order||size.includes(0)||c.includes(0))throw Error('number')
+  let best=null
+  for(let i=0;i*size[0]<=order;i++){
+   const rest=order-i*size[0]
+   if(rest%size[1])continue
+   const j=rest/size[1],total=i*c[0]+j*c[1]
+   if(!best||total<best.total||total===best.total&&i+j<best.jobs)best={i,j,total,jobs:i+j,order}
+  }
+  return best
+ }
+ return {gap,mix}
+})()
+if(typeof module!=='undefined')module.exports=QuickCalc
+if(typeof document!=='undefined'){
+ const form=document.querySelector('#quick')
+ if(form){
+  const miles=form.hasAttribute('data-run'), result=document.querySelector('#calculated'), note=document.querySelector('#meaning')
+  const read=id=>form.elements.namedItem(id).value
+  const money=n=>'$'+Math.floor(n/100)+'.'+String(n%100).padStart(2,'0')
+  const initial=JSON.stringify([...new FormData(form)]), recorded=new Set()
+  function show(){
+   let valid=false
+   try{
+    if(miles){
+     const r=QuickCalc.gap(read('left'),read('ua'),read('right'),read('ub'))
+     result.textContent=r.longer?'Log '+r.longer+' is longer by '+r.amount+' km':'The distances agree'
+     note.textContent='A = '+r.a+' km. B = '+r.b+' km. '+(r.longer?'Compare calendar boundaries, sport filters and duplicates before changing a record.':'Equal totals can still hide missing or duplicate activities.')
+     valid=true
+    }else{
+     const r=QuickCalc.mix(read('order'),read('unitsA'),read('costA'),read('unitsB'),read('costB'))
+     result.textContent=r?money(r.total)+' for '+r.order+' parts':'No exact combination'
+     note.textContent=r?r.i+' × A + '+r.j+' × B · '+r.jobs+' plates. Average cost per part ≈ '+money(Math.round(r.total/r.order))+'. Add order-level costs, fees and profit before quoting.':'Try a different order quantity or a layout with one part. Extra pieces are excluded.'
+     valid=!!r
+    }
+   }catch{
+    result.textContent='Check your numbers'
+    note.textContent=miles?'Use 0 to 100,000,000 with up to 6 decimal places. Use a decimal point and no commas.':'Use 1–10,000 parts, 1–1,000 parts per plate, and $0.01–$1,000,000 per plate. Enter costs with at most two decimal places and no commas.'
+   }
+   if(valid&&typeof trackCalculation==='function'){
+    const changed=initial!==JSON.stringify([...new FormData(form)])
+    if(!recorded.has(changed)){recorded.add(changed);trackCalculation(changed)}
+   }
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();show()})
+  form.querySelector('button').disabled=false
+  form.addEventListener('input',()=>{result.textContent='Ready to calculate';note.textContent='Run again to update the result.'})
+ }
+}
+</script></body></html>

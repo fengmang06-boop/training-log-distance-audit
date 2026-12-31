@@ -1,5 +1,13 @@
 # Training log distance audit
 
+## Try it without Python
+
+[Open the free calculator](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta/calculator?utm_source=github) or download [MileDelta-Free.html](MileDelta-Free.html) using **Download raw file** and open it locally in a modern browser. Enter two totals in miles, kilometers, meters or yards. Compare 26.2 mi with 42.195 km to spot a 30.187 m rounding gap. The calculator compares totals only. Use the Python script below for CSVs.
+
+I maintain the calculator and the optional paid MileDelta desktop tool. Neither a payment nor an account is required for these examples. Your numbers stay on your device. The hosted page counts visits and button actions. The downloaded HTML runs offline.
+
+## Run the script
+
 Check how far apart two CSV totals are before you edit a training log. The script reads both files locally with Python 3.9 or newer. It needs no accounts, uploads or extra packages. Start with the fictional exports in this folder.
 
 ```sh
