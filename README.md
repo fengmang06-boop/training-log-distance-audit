@@ -1,5 +1,7 @@
 # Training log distance audit
 
+**Missing a mile on January 1?** Try [the year cutoff check](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta/calculator?utm_source=github&utm_campaign=newyear#cutoff) with a run starting December 31 at 23:45 UTC. In Shanghai it starts January 1 at 07:45. For a one-mile run, switching the annual cutoff shifts 1.609344 km between years. [Reproduce it with the sample CSVs](#year-boundary) before editing any activities.
+
 ## Try it without Python
 
 [Open the free calculator](https://offline-tools.comet-mink-8698.chatgpt.site/miledelta/calculator?utm_source=github) or download [MileDelta-Free.html](MileDelta-Free.html) using **Download raw file** and open it locally in a modern browser. Enter two totals in miles, kilometers, meters or yards. Compare 26.2 mi with 42.195 km to spot a 30.187 m rounding gap. You can also check which day, month or year gets a UTC activity. Use the Python script below for CSVs.
